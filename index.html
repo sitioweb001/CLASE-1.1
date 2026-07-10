@@ -2,766 +2,953 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<title>1.1 Distancia entre dos puntos</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>UGB – Horarios Ciclo II 2026</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
 <style>
-  body { font-family: Arial, sans-serif; max-width: 900px; margin: 0 auto; padding: 30px; background: #fff; }
-  h1 { color: #2c3e50; border-bottom: 3px solid #2980b9; padding-bottom: 8px; }
-  h2 { color: #2980b9; margin-top: 30px; }
-  .exercise { background: #fff8f8; border-left: 4px solid #e74c3c; border-radius: 6px; margin: 18px 0; padding: 16px 20px; }
-  .exercise-label { color: #c0392b; font-weight: bold; font-size: 1.05em; }
-  .problem { color: #c0392b; font-size: 1em; margin: 4px 0 8px 0; }
-  .solution { color: #1a5276; margin: 6px 0 0 0; font-size: 0.97em; }
-  .result { color: #1a5276; font-weight: bold; margin-top: 4px; }
-  svg text { font-family: Arial, sans-serif; }
-  .grid-section { display: flex; flex-wrap: wrap; gap: 20px; }
-  .vis-block { background: #f0f6ff; border-radius: 8px; padding: 12px; border: 1px solid #aed6f1; }
-  .vis-title { font-size: 0.9em; color: #2c3e50; font-weight: bold; margin-bottom: 6px; }
-  .section-header { background: #2980b9; color: white; padding: 8px 16px; border-radius: 6px; margin: 28px 0 10px 0; font-size: 1.1em; font-weight: bold; }
+  :root {
+    --ugb-navy: #0B2A5C;
+    --ugb-gold: #D4A017;
+    --ugb-light: #F4F7FC;
+    --ugb-white: #FFFFFF;
+    --ugb-border: #DCE3F0;
+    --ugb-text: #1A2035;
+    --ugb-muted: #5A6480;
+    --ugb-success: #1A7A4A;
+    --ugb-virtual-bg: #EBF4FF;
+    --ugb-virtual-txt: #1A4A8C;
+    --ugb-presencial-bg: #EDFAF3;
+    --ugb-presencial-txt: #0F5C35;
+    --radius-sm: 6px;
+    --radius-md: 10px;
+    --radius-lg: 14px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background: var(--ugb-light);
+    color: var(--ugb-text);
+    min-height: 100vh;
+  }
+
+  header {
+    background: var(--ugb-navy);
+    color: white;
+    padding: 0;
+  }
+
+  .header-band {
+    background: var(--ugb-gold);
+    height: 5px;
+  }
+
+  .header-inner {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    padding: 16px 32px;
+  }
+
+  .ugb-logo {
+    width: 52px; height: 52px;
+    background: white;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 800; font-size: 15px; color: var(--ugb-navy);
+    flex-shrink: 0;
+    letter-spacing: -0.5px;
+  }
+
+  .header-text h1 { font-size: 20px; font-weight: 700; letter-spacing: 0.3px; }
+  .header-text p  { font-size: 12px; opacity: 0.75; margin-top: 2px; }
+
+  .ciclo-badge {
+    margin-left: auto;
+    background: var(--ugb-gold);
+    color: var(--ugb-navy);
+    padding: 5px 14px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+  }
+
+  main { padding: 28px 32px; max-width: 1100px; margin: 0 auto; }
+
+  .step-label {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--ugb-gold);
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+
+  .section-title {
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--ugb-navy);
+    margin-bottom: 4px;
+  }
+
+  .section-sub {
+    font-size: 13px;
+    color: var(--ugb-muted);
+    margin-bottom: 20px;
+  }
+
+  .carrera-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 16px;
+    margin-bottom: 32px;
+  }
+
+  .carrera-card {
+    background: white;
+    border: 2px solid var(--ugb-border);
+    border-radius: var(--radius-lg);
+    padding: 20px;
+    cursor: pointer;
+    transition: all 0.18s ease;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .carrera-card:hover {
+    border-color: var(--ugb-navy);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 18px rgba(11,42,92,0.12);
+  }
+
+  .carrera-card.selected {
+    border-color: var(--ugb-navy);
+    background: #F0F4FB;
+  }
+
+  .carrera-card .card-icon {
+    width: 44px; height: 44px;
+    border-radius: var(--radius-md);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px;
+    margin-bottom: 12px;
+  }
+
+  .carrera-card h3 { font-size: 15px; font-weight: 700; color: var(--ugb-navy); margin-bottom: 4px; }
+  .carrera-card p  { font-size: 12px; color: var(--ugb-muted); }
+
+  .selected-badge {
+    position: absolute; top: 12px; right: 12px;
+    background: var(--ugb-navy); color: white;
+    font-size: 10px; font-weight: 700; padding: 3px 8px;
+    border-radius: 20px; letter-spacing: 0.5px;
+    display: none;
+  }
+
+  .carrera-card.selected .selected-badge { display: block; }
+
+  .divider { height: 1px; background: var(--ugb-border); margin: 28px 0; }
+
+  .grupo-section { display: none; }
+  .grupo-section.visible { display: block; }
+
+  .grupo-tabs {
+    display: flex;
+    gap: 0;
+    background: white;
+    border: 1.5px solid var(--ugb-border);
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    margin-bottom: 24px;
+    width: fit-content;
+  }
+
+  .grupo-tab {
+    padding: 10px 24px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ugb-muted);
+    cursor: pointer;
+    border: none;
+    background: transparent;
+    transition: all 0.15s;
+    border-right: 1.5px solid var(--ugb-border);
+  }
+
+  .grupo-tab:last-child { border-right: none; }
+  .grupo-tab:hover { background: var(--ugb-light); color: var(--ugb-navy); }
+  .grupo-tab.active { background: var(--ugb-navy); color: white; }
+
+  .compare-view { display: none; }
+  .compare-view.visible { display: block; }
+
+  .compare-grid {
+    display: grid;
+    gap: 12px;
+  }
+
+  .compare-row {
+    background: white;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--ugb-border);
+    overflow: hidden;
+  }
+
+  .compare-row-header {
+    background: var(--ugb-navy);
+    color: white;
+    padding: 10px 16px;
+    font-size: 13px;
+    font-weight: 700;
+  }
+
+  .compare-row-body {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 0;
+  }
+
+  .compare-cell {
+    padding: 12px 16px;
+    border-right: 1px solid var(--ugb-border);
+    font-size: 12px;
+  }
+
+  .compare-cell:last-child { border-right: none; }
+  .compare-cell .grp-label { font-weight: 700; color: var(--ugb-navy); margin-bottom: 6px; font-size: 11px; letter-spacing: 0.5px; }
+
+  .class-list { display: none; }
+  .class-list.visible { display: block; }
+
+  .materias-grid {
+    display: grid;
+    gap: 12px;
+  }
+
+  .materia-card {
+    background: white;
+    border: 1.5px solid var(--ugb-border);
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    transition: border-color 0.15s;
+  }
+
+  .materia-card.enrolled {
+    border-color: var(--ugb-success);
+  }
+
+  .materia-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 16px;
+    background: var(--ugb-light);
+    border-bottom: 1px solid var(--ugb-border);
+    cursor: pointer;
+  }
+
+  .materia-name { font-size: 14px; font-weight: 700; color: var(--ugb-navy); }
+  .materia-docente { font-size: 12px; color: var(--ugb-muted); margin-top: 2px; }
+
+  .enroll-btn {
+    padding: 6px 14px;
+    border-radius: 20px;
+    border: 1.5px solid var(--ugb-navy);
+    background: transparent;
+    color: var(--ugb-navy);
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.15s;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .enroll-btn:hover { background: var(--ugb-navy); color: white; }
+  .enroll-btn.enrolled { background: var(--ugb-success); border-color: var(--ugb-success); color: white; }
+
+  .materia-sesiones {
+    padding: 8px 16px 12px;
+  }
+
+  .sesion-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 5px 0;
+    font-size: 12px;
+    border-bottom: 0.5px solid var(--ugb-border);
+  }
+
+  .sesion-row:last-child { border-bottom: none; }
+
+  .tipo-badge {
+    font-size: 10px; font-weight: 700;
+    padding: 2px 8px; border-radius: 12px;
+    min-width: 60px; text-align: center;
+  }
+
+  .tipo-teoria { background: #EDE9FC; color: #4A36A0; }
+  .tipo-practica { background: #FFF0DC; color: #8A5A00; }
+
+  .modalidad-badge {
+    font-size: 10px; font-weight: 600;
+    padding: 2px 8px; border-radius: 12px;
+  }
+
+  .virtual { background: var(--ugb-virtual-bg); color: var(--ugb-virtual-txt); }
+  .presencial { background: var(--ugb-presencial-bg); color: var(--ugb-presencial-txt); }
+
+  .sesion-dia { font-weight: 600; color: var(--ugb-navy); min-width: 68px; }
+  .sesion-hora { color: var(--ugb-muted); min-width: 120px; }
+  .sesion-aula { color: var(--ugb-text); font-size: 11px; }
+
+  .action-bar {
+    display: none;
+    position: sticky;
+    bottom: 0;
+    background: white;
+    border-top: 2px solid var(--ugb-navy);
+    padding: 14px 32px;
+    align-items: center;
+    gap: 16px;
+    z-index: 100;
+  }
+
+  .action-bar.visible { display: flex; }
+
+  .enrolled-count {
+    font-size: 13px; font-weight: 700; color: var(--ugb-navy);
+  }
+
+  .enrolled-list {
+    font-size: 12px; color: var(--ugb-muted);
+    flex: 1;
+  }
+
+  .pdf-btn {
+    background: var(--ugb-navy);
+    color: white;
+    border: none;
+    padding: 10px 22px;
+    border-radius: var(--radius-md);
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    display: flex; align-items: center; gap: 8px;
+    transition: background 0.15s;
+    flex-shrink: 0;
+  }
+
+  .pdf-btn:hover { background: #0d3573; }
+
+  .pdf-icon { font-size: 18px; }
+
+  .info-panel {
+    background: white;
+    border: 1px solid var(--ugb-border);
+    border-radius: var(--radius-md);
+    padding: 16px;
+    margin-bottom: 20px;
+    display: flex; align-items: center; gap: 12px;
+  }
+
+  .info-icon { font-size: 24px; }
+
+  .info-text { font-size: 13px; color: var(--ugb-muted); }
+  .info-text strong { color: var(--ugb-navy); }
+
+  @media (max-width: 600px) {
+    main { padding: 16px; }
+    .header-inner { padding: 12px 16px; gap: 12px; }
+    .action-bar { padding: 12px 16px; flex-wrap: wrap; }
+    .compare-row-body { grid-template-columns: 1fr; }
+    .sesion-hora { min-width: 90px; }
+  }
 </style>
 </head>
 <body>
 
-<h1>1.1 Distancia entre dos puntos — Problemas y Soluciones</h1>
-
-<div class="section-header">Literales a) – h): Puntos sobre la recta numérica</div>
-
-<!-- Recta numérica a) -->
-<div class="exercise">
-  <div class="exercise-label">a)</div>
-  <div class="problem">A(3) y B(7)</div>
-  <div class="solution">d(A, B) = |3 − 7| = |−4| = −(−4) = 4</div>
-  <div class="result">Por lo tanto, d(A, B) = 4.</div>
-  <div class="vis-block" style="margin-top:10px;">
-    <div class="vis-title">Recta numérica — a)</div>
-    <svg width="360" height="70" viewBox="0 0 360 70">
-      <!-- axis -->
-      <line x1="20" y1="38" x2="340" y2="38" stroke="#555" stroke-width="1.5"/>
-      <polygon points="340,33 350,38 340,43" fill="#555"/>
-      <!-- ticks and labels -->
-      <g font-size="11" fill="#333" text-anchor="middle">
-        <line x1="30" y1="33" x2="30" y2="43" stroke="#555"/>  <text x="30" y="55">0</text>
-        <line x1="70" y1="33" x2="70" y2="43" stroke="#555"/>  <text x="70" y="55">1</text>
-        <line x1="110" y1="33" x2="110" y2="43" stroke="#555"/> <text x="110" y="55">2</text>
-        <line x1="150" y1="33" x2="150" y2="43" stroke="#555"/> <text x="150" y="55">3</text>
-        <line x1="190" y1="33" x2="190" y2="43" stroke="#555"/> <text x="190" y="55">4</text>
-        <line x1="230" y1="33" x2="230" y2="43" stroke="#555"/> <text x="230" y="55">5</text>
-        <line x1="270" y1="33" x2="270" y2="43" stroke="#555"/> <text x="270" y="55">6</text>
-        <line x1="310" y1="33" x2="310" y2="43" stroke="#555"/> <text x="310" y="55">7</text>
-      </g>
-      <!-- segment -->
-      <line x1="150" y1="38" x2="310" y2="38" stroke="#e74c3c" stroke-width="3"/>
-      <!-- brace / label -->
-      <line x1="150" y1="20" x2="310" y2="20" stroke="#e74c3c" stroke-width="1.5" stroke-dasharray="4"/>
-      <text x="230" y="16" font-size="12" fill="#c0392b" text-anchor="middle">d = 4</text>
-      <!-- points -->
-      <circle cx="150" cy="38" r="5" fill="#2980b9"/>
-      <text x="150" y="12" font-size="12" fill="#2980b9" text-anchor="middle">A</text>
-      <circle cx="310" cy="38" r="5" fill="#e74c3c"/>
-      <text x="310" y="12" font-size="12" fill="#c0392b" text-anchor="middle">B</text>
-    </svg>
+<header>
+  <div class="header-band"></div>
+  <div class="header-inner">
+    <div class="ugb-logo">UGB</div>
+    <div class="header-text">
+      <h1>Universidad Gerardo Barrios</h1>
+      <p>Horarios de Clase · San Miguel · Ciclo II 2026</p>
+    </div>
+    <div class="ciclo-badge">CICLO II · 2026</div>
   </div>
+</header>
+
+<main>
+  <div class="step-label">Paso 1</div>
+  <div class="section-title">Selecciona tu carrera</div>
+  <div class="section-sub">Haz clic en la carrera que te corresponde para ver los grupos y horarios disponibles.</div>
+
+  <div class="carrera-grid">
+    <div class="carrera-card" onclick="selectCarrera('civil')" id="card-civil">
+      <div class="selected-badge">✓ SELECCIONADA</div>
+      <div class="card-icon" style="background:#E8EEF8;">🏗️</div>
+      <h3>Ingeniería Civil</h3>
+      <p>Plan 001 · Semipresencial</p>
+    </div>
+    <div class="carrera-card" onclick="selectCarrera('sistemas')" id="card-sistemas">
+      <div class="selected-badge">✓ SELECCIONADA</div>
+      <div class="card-icon" style="background:#EDF7F0;">💻</div>
+      <h3>Ing. en Sistemas y Redes Informáticas</h3>
+      <p>Plan 001 · Semipresencial</p>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <div class="grupo-section" id="grupo-section">
+    <div class="step-label">Paso 2</div>
+    <div class="section-title" id="grupo-title">Grupos disponibles</div>
+    <div class="section-sub" id="grupo-sub">Selecciona un grupo para inscribir materias, o compara los grupos para decidir.</div>
+
+    <div class="grupo-tabs" id="grupo-tabs"></div>
+
+    <div class="compare-view" id="compare-view"></div>
+    <div class="class-list" id="class-list"></div>
+  </div>
+</main>
+
+<div class="action-bar" id="action-bar">
+  <span class="pdf-icon">📄</span>
+  <div>
+    <div class="enrolled-count" id="enrolled-count">0 materias inscritas</div>
+    <div class="enrolled-list" id="enrolled-list">Selecciona materias para inscribir</div>
+  </div>
+  <button class="pdf-btn" onclick="generatePDF()">⬇ Generar Comprobante PDF</button>
 </div>
 
-<!-- b) -->
-<div class="exercise">
-  <div class="exercise-label">b)</div>
-  <div class="problem">A(0) y B(6)</div>
-  <div class="solution">d(A, B) = |0 − 6| = |−6| = −(−6) = 6</div>
-  <div class="result">Por lo tanto, d(A, B) = 6.</div>
-  <div class="vis-block" style="margin-top:10px;">
-    <div class="vis-title">Recta numérica — b)</div>
-    <svg width="360" height="70" viewBox="0 0 360 70">
-      <line x1="20" y1="38" x2="340" y2="38" stroke="#555" stroke-width="1.5"/>
-      <polygon points="340,33 350,38 340,43" fill="#555"/>
-      <g font-size="11" fill="#333" text-anchor="middle">
-        <line x1="30" y1="33" x2="30" y2="43" stroke="#555"/>  <text x="30" y="55">0</text>
-        <line x1="70" y1="33" x2="70" y2="43" stroke="#555"/>  <text x="70" y="55">1</text>
-        <line x1="110" y1="33" x2="110" y2="43" stroke="#555"/> <text x="110" y="55">2</text>
-        <line x1="150" y1="33" x2="150" y2="43" stroke="#555"/> <text x="150" y="55">3</text>
-        <line x1="190" y1="33" x2="190" y2="43" stroke="#555"/> <text x="190" y="55">4</text>
-        <line x1="230" y1="33" x2="230" y2="43" stroke="#555"/> <text x="230" y="55">5</text>
-        <line x1="270" y1="33" x2="270" y2="43" stroke="#555"/> <text x="270" y="55">6</text>
-      </g>
-      <line x1="30" y1="38" x2="270" y2="38" stroke="#e74c3c" stroke-width="3"/>
-      <line x1="30" y1="20" x2="270" y2="20" stroke="#e74c3c" stroke-width="1.5" stroke-dasharray="4"/>
-      <text x="150" y="16" font-size="12" fill="#c0392b" text-anchor="middle">d = 6</text>
-      <circle cx="30" cy="38" r="5" fill="#2980b9"/>
-      <text x="30" y="12" font-size="12" fill="#2980b9" text-anchor="middle">A</text>
-      <circle cx="270" cy="38" r="5" fill="#e74c3c"/>
-      <text x="270" y="12" font-size="12" fill="#c0392b" text-anchor="middle">B</text>
-    </svg>
-  </div>
-</div>
+<script>
+const DATA = {
+  civil: {
+    nombre: "Ingeniería Civil (Semipresencial)",
+    grupos: {
+      A1: {
+        materias: [
+          {
+            codigo: "A1SIP01", nombre: "Diseño por Computadora I", cupos: 50,
+            docente: "Salvador Enrique Romero Morales",
+            sesiones: [
+              { tipo: "Teoría", dia: "Lunes", inicio: "10:40 AM", fin: "12:20 PM", edificio: "Monseñor Oscar Arnulfo Romero", aula: "Virtual", modalidad: "virtual" },
+              { tipo: "Práctica", dia: "Martes", inicio: "10:40 AM", fin: "12:20 PM", edificio: "Dr. Juan Jose Cañas", aula: "JC_N1_LA", modalidad: "presencial" },
+              { tipo: "Práctica", dia: "Martes", inicio: "8:50 AM", fin: "10:30 AM", edificio: "Innova", aula: "INV_N3_LSP1", modalidad: "presencial" }
+            ]
+          },
+          {
+            codigo: "A1SIP01", nombre: "Estadística", cupos: 50,
+            docente: "Yesica Esmeralda Hernández de Aguirre",
+            sesiones: [
+              { tipo: "Teoría", dia: "Miércoles", inicio: "7:00 AM", fin: "8:40 AM", edificio: "Monseñor Oscar Arnulfo Romero", aula: "Virtual", modalidad: "virtual" },
+              { tipo: "Teoría", dia: "Jueves", inicio: "7:00 AM", fin: "8:40 AM", edificio: "Dr. Juan Jose Cañas", aula: "JC_N3_02", modalidad: "presencial" }
+            ]
+          },
+          {
+            codigo: "A1SIP01", nombre: "Física I", cupos: 50,
+            docente: "Oscar Arnoldo Hernández Orrego",
+            sesiones: [
+              { tipo: "Teoría", dia: "Lunes", inicio: "7:00 AM", fin: "8:40 AM", edificio: "Monseñor Oscar Arnulfo Romero", aula: "Virtual", modalidad: "virtual" },
+              { tipo: "Teoría", dia: "Jueves", inicio: "10:40 AM", fin: "12:20 PM", edificio: "Dr. Juan Jose Cañas", aula: "JC_N3_04", modalidad: "presencial" }
+            ]
+          },
+          {
+            codigo: "A1SIP01", nombre: "Matemática II", cupos: 50,
+            docente: "Victoria Sarahi Villatoro Avilés",
+            sesiones: [
+              { tipo: "Teoría", dia: "Miércoles", inicio: "8:50 AM", fin: "10:30 AM", edificio: "Monseñor Oscar Arnulfo Romero", aula: "Virtual", modalidad: "virtual" },
+              { tipo: "Teoría", dia: "Jueves", inicio: "8:50 AM", fin: "10:30 AM", edificio: "Monseñor Oscar Arnulfo Romero", aula: "MR_N3_01", modalidad: "presencial" }
+            ]
+          },
+          {
+            codigo: "A1SIP01", nombre: "Principios Generales de Economía", cupos: 50,
+            docente: "Aída Milena Ramírez Chicas",
+            sesiones: [
+              { tipo: "Teoría", dia: "Lunes", inicio: "12:40 PM", fin: "2:20 PM", edificio: "Monseñor Oscar Arnulfo Romero", aula: "Virtual", modalidad: "virtual" },
+              { tipo: "Teoría", dia: "Martes", inicio: "7:00 AM", fin: "8:40 AM", edificio: "Monseñor Oscar Arnulfo Romero", aula: "MR_N3_01", modalidad: "presencial" }
+            ]
+          }
+        ]
+      },
+      A2: {
+        materias: [
+          {
+            codigo: "A2SIP01", nombre: "Diseño por Computadora I", cupos: 50,
+            docente: "Josué Ricardo Reyes Escobar",
+            sesiones: [
+              { tipo: "Teoría", dia: "Lunes", inicio: "7:00 AM", fin: "8:40 AM", edificio: "Monseñor Oscar Arnulfo Romero", aula: "Virtual", modalidad: "virtual" },
+              { tipo: "Práctica", dia: "Jueves", inicio: "7:00 AM", fin: "8:40 AM", edificio: "Dr. Juan Jose Cañas", aula: "JC_N1_LA", modalidad: "presencial" },
+              { tipo: "Práctica", dia: "Jueves", inicio: "8:50 AM", fin: "10:30 AM", edificio: "Dr. Juan Jose Cañas", aula: "JC_N1_LA", modalidad: "presencial" }
+            ]
+          },
+          {
+            codigo: "A2SIP01", nombre: "Estadística", cupos: 50,
+            docente: "Yesica Esmeralda Hernández de Aguirre",
+            sesiones: [
+              { tipo: "Teoría", dia: "Miércoles", inicio: "10:40 AM", fin: "12:20 PM", edificio: "Monseñor Oscar Arnulfo Romero", aula: "Virtual", modalidad: "virtual" },
+              { tipo: "Teoría", dia: "Jueves", inicio: "10:40 AM", fin: "12:20 PM", edificio: "Monseñor Oscar Arnulfo Romero", aula: "MR_N3_02", modalidad: "presencial" }
+            ]
+          },
+          {
+            codigo: "A2SIP01", nombre: "Física I", cupos: 50,
+            docente: "Oscar Arnoldo Hernández Orrego",
+            sesiones: [
+              { tipo: "Teoría", dia: "Lunes", inicio: "10:40 AM", fin: "12:20 PM", edificio: "Monseñor Oscar Arnulfo Romero", aula: "Virtual", modalidad: "virtual" },
+              { tipo: "Teoría", dia: "Martes", inicio: "10:40 AM", fin: "12:20 PM", edificio: "Monseñor Oscar Arnulfo Romero", aula: "MR_N3_02", modalidad: "presencial" }
+            ]
+          },
+          {
+            codigo: "A2SIP01", nombre: "Matemática II", cupos: 50,
+            docente: "Victoria Sarahi Villatoro Avilés",
+            sesiones: [
+              { tipo: "Teoría", dia: "Lunes", inicio: "8:50 AM", fin: "10:30 AM", edificio: "Monseñor Oscar Arnulfo Romero", aula: "Virtual", modalidad: "virtual" },
+              { tipo: "Teoría", dia: "Martes", inicio: "7:00 AM", fin: "8:40 AM", edificio: "Dr. David Joaquin Guzman", aula: "JG_N2_02", modalidad: "presencial" }
+            ]
+          },
+          {
+            codigo: "A2SIP01", nombre: "Principios Generales de Economía", cupos: 50,
+            docente: "Aída Milena Ramírez Chicas",
+            sesiones: [
+              { tipo: "Teoría", dia: "Martes", inicio: "8:50 AM", fin: "10:30 AM", edificio: "Dr. Juan Jose Cañas", aula: "JC_N3_02", modalidad: "presencial" },
+              { tipo: "Teoría", dia: "Miércoles", inicio: "8:50 AM", fin: "10:30 AM", edificio: "Monseñor Oscar Arnulfo Romero", aula: "Virtual", modalidad: "virtual" }
+            ]
+          }
+        ]
+      },
+      A3: {
+        materias: [
+          {
+            codigo: "A3SIP01", nombre: "Diseño por Computadora I", cupos: 50,
+            docente: "Docente por asignar",
+            sesiones: [
+              { tipo: "Teoría", dia: "Lunes", inicio: "8:50 AM", fin: "10:30 AM", edificio: "Monseñor Oscar Arnulfo Romero", aula: "Virtual", modalidad: "virtual" },
+              { tipo: "Práctica", dia: "Martes", inicio: "7:00 AM", fin: "8:40 AM", edificio: "Dr. Juan Jose Cañas", aula: "JC_N1_LA", modalidad: "presencial" },
+              { tipo: "Práctica", dia: "Martes", inicio: "8:50 AM", fin: "10:30 AM", edificio: "Dr. Juan Jose Cañas", aula: "JC_N1_LA", modalidad: "presencial" }
+            ]
+          },
+          {
+            codigo: "A3SIP01", nombre: "Estadística", cupos: 50,
+            docente: "Docente por asignar",
+            sesiones: [
+              { tipo: "Teoría", dia: "Miércoles", inicio: "8:50 AM", fin: "10:30 AM", edificio: "Monseñor Oscar Arnulfo Romero", aula: "Virtual", modalidad: "virtual" },
+              { tipo: "Teoría", dia: "Jueves", inicio: "7:00 AM", fin: "8:40 AM", edificio: "Dr. David Joaquin Guzman", aula: "JG_N2_03", modalidad: "presencial" }
+            ]
+          },
+          {
+            codigo: "A3SIP01", nombre: "Física I", cupos: 50,
+            docente: "Docente por asignar",
+            sesiones: [
+              { tipo: "Teoría", dia: "Lunes", inicio: "10:40 AM", fin: "12:20 PM", edificio: "Monseñor Oscar Arnulfo Romero", aula: "Virtual", modalidad: "virtual" },
+              { tipo: "Teoría", dia: "Jueves", inicio: "8:50 AM", fin: "10:30 AM", edificio: "Monseñor Oscar Arnulfo Romero", aula: "MR_N3_02", modalidad: "presencial" }
+            ]
+          },
+          {
+            codigo: "A3SIP01", nombre: "Matemática II", cupos: 50,
+            docente: "Jennifer Stefany Guerrero Molina",
+            sesiones: [
+              { tipo: "Teoría", dia: "Martes", inicio: "10:40 AM", fin: "12:20 PM", edificio: "Dr. Juan Jose Cañas", aula: "JC_N3_02", modalidad: "presencial" },
+              { tipo: "Teoría", dia: "Miércoles", inicio: "7:00 AM", fin: "8:40 AM", edificio: "Monseñor Oscar Arnulfo Romero", aula: "Virtual", modalidad: "virtual" }
+            ]
+          },
+          {
+            codigo: "A3SIP01", nombre: "Principios Generales de Economía", cupos: 50,
+            docente: "Edgar Josué Maravilla Parada",
+            sesiones: [
+              { tipo: "Teoría", dia: "Miércoles", inicio: "10:40 AM", fin: "12:20 PM", edificio: "Monseñor Oscar Arnulfo Romero", aula: "Virtual", modalidad: "virtual" },
+              { tipo: "Teoría", dia: "Jueves", inicio: "10:40 AM", fin: "12:20 PM", edificio: "Monseñor Oscar Arnulfo Romero", aula: "MR_N3_01", modalidad: "presencial" }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  sistemas: {
+    nombre: "Ing. en Sistemas y Redes Informáticas (Semipresencial)",
+    grupos: {
+      A1: {
+        materias: [
+          {
+            codigo: "A1SSP01", nombre: "Educación Ciudadana", cupos: 50,
+            docente: "Willian René Villegas Benítez",
+            sesiones: [
+              { tipo: "Teoría", dia: "Lunes", inicio: "10:40 AM", fin: "12:20 PM", edificio: "Monseñor Oscar Arnulfo Romero", aula: "Virtual", modalidad: "virtual" },
+              { tipo: "Teoría", dia: "Viernes", inicio: "8:50 AM", fin: "10:30 AM", edificio: "Dr. David Joaquin Guzman", aula: "JG_N1_04", modalidad: "presencial" }
+            ]
+          },
+          {
+            codigo: "A1SSP01", nombre: "Matemática Computacional II", cupos: 50,
+            docente: "Carlos Romeo Trejo Montiel",
+            sesiones: [
+              { tipo: "Teoría", dia: "Lunes", inicio: "8:50 AM", fin: "10:30 AM", edificio: "Monseñor Oscar Arnulfo Romero", aula: "Virtual", modalidad: "virtual" },
+              { tipo: "Teoría", dia: "Martes", inicio: "8:50 AM", fin: "10:30 AM", edificio: "Capitan Gerardo Barrios", aula: "GB_N2_03", modalidad: "presencial" }
+            ]
+          },
+          {
+            codigo: "A1SSP01", nombre: "Principios de Electrónica", cupos: 50,
+            docente: "Luis Antonio Navarro Canales",
+            sesiones: [
+              { tipo: "Teoría", dia: "Lunes", inicio: "7:00 AM", fin: "8:40 AM", edificio: "Monseñor Oscar Arnulfo Romero", aula: "Virtual", modalidad: "virtual" },
+              { tipo: "Práctica", dia: "Martes", inicio: "10:40 AM", fin: "12:20 PM", edificio: "Dr. Hugo Lindo", aula: "HL_N1_LE", modalidad: "presencial" },
+              { tipo: "Práctica", dia: "Martes", inicio: "7:00 AM", fin: "8:40 AM", edificio: "Dr. Hugo Lindo", aula: "HL_N1_LE", modalidad: "presencial" }
+            ]
+          },
+          {
+            codigo: "A1SSP01", nombre: "Programación Computacional I", cupos: 45,
+            docente: "Armando Alfredo Hernández Vaquerano",
+            sesiones: [
+              { tipo: "Teoría", dia: "Jueves", inicio: "8:50 AM", fin: "10:30 AM", edificio: "Monseñor Oscar Arnulfo Romero", aula: "Virtual", modalidad: "virtual" },
+              { tipo: "Práctica", dia: "Viernes", inicio: "7:00 AM", fin: "8:40 AM", edificio: "Laboratorios", aula: "LAB_INTER", modalidad: "presencial" }
+            ]
+          },
+          {
+            codigo: "A1SSP01", nombre: "Sociología General", cupos: 50,
+            docente: "Kevin Francisco Muñoz Paniagua",
+            sesiones: [
+              { tipo: "Teoría", dia: "Jueves", inicio: "10:40 AM", fin: "12:20 PM", edificio: "Monseñor Oscar Arnulfo Romero", aula: "Virtual", modalidad: "virtual" },
+              { tipo: "Teoría", dia: "Viernes", inicio: "10:40 AM", fin: "12:20 PM", edificio: "Dr. David Joaquin Guzman", aula: "JG_N1_03", modalidad: "presencial" }
+            ]
+          }
+        ]
+      },
+      A2: {
+        materias: [
+          {
+            codigo: "A2SSP01", nombre: "Educación Ciudadana", cupos: 50,
+            docente: "Willian René Villegas Benítez",
+            sesiones: [
+              { tipo: "Teoría", dia: "Miércoles", inicio: "7:00 AM", fin: "8:40 AM", edificio: "Dr. David Joaquin Guzman", aula: "JG_N2_02", modalidad: "presencial" },
+              { tipo: "Teoría", dia: "Jueves", inicio: "8:50 AM", fin: "10:30 AM", edificio: "Monseñor Oscar Arnulfo Romero", aula: "Virtual", modalidad: "virtual" }
+            ]
+          },
+          {
+            codigo: "A2SSP01", nombre: "Matemática Computacional II", cupos: 50,
+            docente: "Carlos Romeo Trejo Montiel",
+            sesiones: [
+              { tipo: "Teoría", dia: "Lunes", inicio: "7:00 AM", fin: "8:40 AM", edificio: "Monseñor Oscar Arnulfo Romero", aula: "Virtual", modalidad: "virtual" },
+              { tipo: "Teoría", dia: "Martes", inicio: "10:40 AM", fin: "12:20 PM", edificio: "Monseñor Oscar Arnulfo Romero", aula: "MR_N3_03", modalidad: "presencial" }
+            ]
+          },
+          {
+            codigo: "A2SSP01", nombre: "Principios de Electrónica", cupos: 50,
+            docente: "Luis Antonio Navarro Canales",
+            sesiones: [
+              { tipo: "Teoría", dia: "Lunes", inicio: "10:40 AM", fin: "12:20 PM", edificio: "Monseñor Oscar Arnulfo Romero", aula: "Virtual", modalidad: "virtual" },
+              { tipo: "Práctica", dia: "Miércoles", inicio: "8:50 AM", fin: "10:30 AM", edificio: "Dr. Hugo Lindo", aula: "HL_N1_LE", modalidad: "presencial" },
+              { tipo: "Práctica", dia: "Jueves", inicio: "10:40 AM", fin: "12:20 PM", edificio: "Dr. Hugo Lindo", aula: "HL_N1_LE", modalidad: "presencial" }
+            ]
+          },
+          {
+            codigo: "A2SSP01", nombre: "Programación Computacional I", cupos: 45,
+            docente: "Armando Alfredo Hernández Vaquerano",
+            sesiones: [
+              { tipo: "Teoría", dia: "Lunes", inicio: "8:50 AM", fin: "10:30 AM", edificio: "Monseñor Oscar Arnulfo Romero", aula: "Virtual", modalidad: "virtual" },
+              { tipo: "Práctica", dia: "Martes", inicio: "8:50 AM", fin: "10:30 AM", edificio: "Laboratorios", aula: "LAB_INTER", modalidad: "presencial" }
+            ]
+          },
+          {
+            codigo: "A2SSP01", nombre: "Sociología General", cupos: 50,
+            docente: "Kevin Francisco Muñoz Paniagua",
+            sesiones: [
+              { tipo: "Teoría", dia: "Martes", inicio: "7:00 AM", fin: "8:40 AM", edificio: "Dr. David Joaquin Guzman", aula: "JG_N2_03", modalidad: "presencial" },
+              { tipo: "Teoría", dia: "Jueves", inicio: "7:00 AM", fin: "8:40 AM", edificio: "Monseñor Oscar Arnulfo Romero", aula: "Virtual", modalidad: "virtual" }
+            ]
+          }
+        ]
+      }
+    }
+  }
+};
 
-<!-- c) -->
-<div class="exercise">
-  <div class="exercise-label">c)</div>
-  <div class="problem">A(−1) y B(1)</div>
-  <div class="solution">d(A, B) = |−1 − 1| = |−2| = −(−2) = 2</div>
-  <div class="result">Por lo tanto, d(A, B) = 2.</div>
-  <div class="vis-block" style="margin-top:10px;">
-    <div class="vis-title">Recta numérica — c)</div>
-    <svg width="340" height="70" viewBox="0 0 340 70">
-      <line x1="20" y1="38" x2="320" y2="38" stroke="#555" stroke-width="1.5"/>
-      <polygon points="320,33 330,38 320,43" fill="#555"/>
-      <g font-size="11" fill="#333" text-anchor="middle">
-        <line x1="60" y1="33" x2="60" y2="43" stroke="#555"/>  <text x="60" y="55">−3</text>
-        <line x1="100" y1="33" x2="100" y2="43" stroke="#555"/> <text x="100" y="55">−2</text>
-        <line x1="140" y1="33" x2="140" y2="43" stroke="#555"/> <text x="140" y="55">−1</text>
-        <line x1="180" y1="33" x2="180" y2="43" stroke="#555"/> <text x="180" y="55">0</text>
-        <line x1="220" y1="33" x2="220" y2="43" stroke="#555"/> <text x="220" y="55">1</text>
-        <line x1="260" y1="33" x2="260" y2="43" stroke="#555"/> <text x="260" y="55">2</text>
-      </g>
-      <line x1="140" y1="38" x2="220" y2="38" stroke="#e74c3c" stroke-width="3"/>
-      <line x1="140" y1="20" x2="220" y2="20" stroke="#e74c3c" stroke-width="1.5" stroke-dasharray="4"/>
-      <text x="180" y="16" font-size="12" fill="#c0392b" text-anchor="middle">d = 2</text>
-      <circle cx="140" cy="38" r="5" fill="#2980b9"/>
-      <text x="140" y="12" font-size="12" fill="#2980b9" text-anchor="middle">A</text>
-      <circle cx="220" cy="38" r="5" fill="#e74c3c"/>
-      <text x="220" y="12" font-size="12" fill="#c0392b" text-anchor="middle">B</text>
-    </svg>
-  </div>
-</div>
+let currentCarrera = null;
+let currentGrupo = null;
+let enrolled = {};
 
-<!-- d) -->
-<div class="exercise">
-  <div class="exercise-label">d)</div>
-  <div class="problem">A(−3) y B(−1)</div>
-  <div class="solution">d(A, B) = |−3 − (−1)| = |−2| = −(−2) = 2</div>
-  <div class="result">Por lo tanto, d(A, B) = 2.</div>
-  <div class="vis-block" style="margin-top:10px;">
-    <div class="vis-title">Recta numérica — d)</div>
-    <svg width="340" height="70" viewBox="0 0 340 70">
-      <line x1="20" y1="38" x2="320" y2="38" stroke="#555" stroke-width="1.5"/>
-      <polygon points="320,33 330,38 320,43" fill="#555"/>
-      <g font-size="11" fill="#333" text-anchor="middle">
-        <line x1="60" y1="33" x2="60" y2="43" stroke="#555"/>  <text x="60" y="55">−4</text>
-        <line x1="100" y1="33" x2="100" y2="43" stroke="#555"/> <text x="100" y="55">−3</text>
-        <line x1="140" y1="33" x2="140" y2="43" stroke="#555"/> <text x="140" y="55">−2</text>
-        <line x1="180" y1="33" x2="180" y2="43" stroke="#555"/> <text x="180" y="55">−1</text>
-        <line x1="220" y1="33" x2="220" y2="43" stroke="#555"/> <text x="220" y="55">0</text>
-        <line x1="260" y1="33" x2="260" y2="43" stroke="#555"/> <text x="260" y="55">1</text>
-      </g>
-      <line x1="100" y1="38" x2="180" y2="38" stroke="#e74c3c" stroke-width="3"/>
-      <line x1="100" y1="20" x2="180" y2="20" stroke="#e74c3c" stroke-width="1.5" stroke-dasharray="4"/>
-      <text x="140" y="16" font-size="12" fill="#c0392b" text-anchor="middle">d = 2</text>
-      <circle cx="100" cy="38" r="5" fill="#2980b9"/>
-      <text x="100" y="12" font-size="12" fill="#2980b9" text-anchor="middle">A</text>
-      <circle cx="180" cy="38" r="5" fill="#e74c3c"/>
-      <text x="180" y="12" font-size="12" fill="#c0392b" text-anchor="middle">B</text>
-    </svg>
-  </div>
-</div>
+function selectCarrera(carrera) {
+  document.querySelectorAll('.carrera-card').forEach(c => c.classList.remove('selected'));
+  document.getElementById('card-' + carrera).classList.add('selected');
+  currentCarrera = carrera;
+  currentGrupo = null;
+  enrolled = {};
+  updateActionBar();
 
-<!-- e) -->
-<div class="exercise">
-  <div class="exercise-label">e)</div>
-  <div class="problem">A(−8) y B(0)</div>
-  <div class="solution">d(A, B) = |−8 − 0| = |−8| = −(−8) = 8</div>
-  <div class="result">Por lo tanto, d(A, B) = 8.</div>
-  <div class="vis-block" style="margin-top:10px;">
-    <div class="vis-title">Recta numérica — e)</div>
-    <svg width="400" height="70" viewBox="0 0 400 70">
-      <line x1="20" y1="38" x2="380" y2="38" stroke="#555" stroke-width="1.5"/>
-      <polygon points="380,33 390,38 380,43" fill="#555"/>
-      <g font-size="10" fill="#333" text-anchor="middle">
-        <line x1="30" y1="33" x2="30" y2="43" stroke="#555"/>  <text x="30" y="55">−8</text>
-        <line x1="65" y1="33" x2="65" y2="43" stroke="#555"/>  <text x="65" y="55">−7</text>
-        <line x1="100" y1="33" x2="100" y2="43" stroke="#555"/> <text x="100" y="55">−6</text>
-        <line x1="135" y1="33" x2="135" y2="43" stroke="#555"/> <text x="135" y="55">−5</text>
-        <line x1="170" y1="33" x2="170" y2="43" stroke="#555"/> <text x="170" y="55">−4</text>
-        <line x1="205" y1="33" x2="205" y2="43" stroke="#555"/> <text x="205" y="55">−3</text>
-        <line x1="240" y1="33" x2="240" y2="43" stroke="#555"/> <text x="240" y="55">−2</text>
-        <line x1="275" y1="33" x2="275" y2="43" stroke="#555"/> <text x="275" y="55">−1</text>
-        <line x1="310" y1="33" x2="310" y2="43" stroke="#555"/> <text x="310" y="55">0</text>
-        <line x1="345" y1="33" x2="345" y2="43" stroke="#555"/> <text x="345" y="55">1</text>
-      </g>
-      <line x1="30" y1="38" x2="310" y2="38" stroke="#e74c3c" stroke-width="3"/>
-      <line x1="30" y1="20" x2="310" y2="20" stroke="#e74c3c" stroke-width="1.5" stroke-dasharray="4"/>
-      <text x="170" y="16" font-size="12" fill="#c0392b" text-anchor="middle">d = 8</text>
-      <circle cx="30" cy="38" r="5" fill="#2980b9"/>
-      <text x="30" y="12" font-size="12" fill="#2980b9" text-anchor="middle">A</text>
-      <circle cx="310" cy="38" r="5" fill="#e74c3c"/>
-      <text x="310" y="12" font-size="12" fill="#c0392b" text-anchor="middle">B</text>
-    </svg>
-  </div>
-</div>
+  const sec = document.getElementById('grupo-section');
+  sec.classList.add('visible');
+  document.getElementById('grupo-title').textContent = DATA[carrera].nombre;
+  document.getElementById('grupo-sub').textContent = 'Selecciona un grupo para inscribir materias, o usa "Comparar grupos" para decidir cuál te conviene.';
 
-<!-- f) -->
-<div class="exercise">
-  <div class="exercise-label">f)</div>
-  <div class="problem">A(−3) y B(−10)</div>
-  <div class="solution">d(A, B) = |−3 − (−10)| = |7| = 7</div>
-  <div class="result">Por lo tanto, d(A, B) = 7.</div>
-  <div class="vis-block" style="margin-top:10px;">
-    <div class="vis-title">Recta numérica — f)</div>
-    <svg width="400" height="70" viewBox="0 0 400 70">
-      <line x1="20" y1="38" x2="380" y2="38" stroke="#555" stroke-width="1.5"/>
-      <polygon points="380,33 390,38 380,43" fill="#555"/>
-      <g font-size="10" fill="#333" text-anchor="middle">
-        <line x1="30" y1="33" x2="30" y2="43" stroke="#555"/>  <text x="30" y="55">−10</text>
-        <line x1="70" y1="33" x2="70" y2="43" stroke="#555"/>  <text x="70" y="55">−9</text>
-        <line x1="110" y1="33" x2="110" y2="43" stroke="#555"/> <text x="110" y="55">−8</text>
-        <line x1="150" y1="33" x2="150" y2="43" stroke="#555"/> <text x="150" y="55">−7</text>
-        <line x1="190" y1="33" x2="190" y2="43" stroke="#555"/> <text x="190" y="55">−6</text>
-        <line x1="230" y1="33" x2="230" y2="43" stroke="#555"/> <text x="230" y="55">−5</text>
-        <line x1="270" y1="33" x2="270" y2="43" stroke="#555"/> <text x="270" y="55">−4</text>
-        <line x1="310" y1="33" x2="310" y2="43" stroke="#555"/> <text x="310" y="55">−3</text>
-        <line x1="350" y1="33" x2="350" y2="43" stroke="#555"/> <text x="350" y="55">−2</text>
-      </g>
-      <line x1="30" y1="38" x2="310" y2="38" stroke="#e74c3c" stroke-width="3"/>
-      <line x1="30" y1="20" x2="310" y2="20" stroke="#e74c3c" stroke-width="1.5" stroke-dasharray="4"/>
-      <text x="170" y="16" font-size="12" fill="#c0392b" text-anchor="middle">d = 7</text>
-      <circle cx="310" cy="38" r="5" fill="#2980b9"/>
-      <text x="310" y="12" font-size="12" fill="#2980b9" text-anchor="middle">A</text>
-      <circle cx="30" cy="38" r="5" fill="#e74c3c"/>
-      <text x="30" y="12" font-size="12" fill="#c0392b" text-anchor="middle">B</text>
-    </svg>
-  </div>
-</div>
+  const grupos = Object.keys(DATA[carrera].grupos);
+  const tabs = document.getElementById('grupo-tabs');
+  tabs.innerHTML = '';
 
-<!-- g) -->
-<div class="exercise">
-  <div class="exercise-label">g)</div>
-  <div class="problem">A(7) y B(2)</div>
-  <div class="solution">d(A, B) = |7 − 2| = |5| = 5</div>
-  <div class="result">Por lo tanto, d(A, B) = 5.</div>
-  <div class="vis-block" style="margin-top:10px;">
-    <div class="vis-title">Recta numérica — g)</div>
-    <svg width="360" height="70" viewBox="0 0 360 70">
-      <line x1="20" y1="38" x2="340" y2="38" stroke="#555" stroke-width="1.5"/>
-      <polygon points="340,33 350,38 340,43" fill="#555"/>
-      <g font-size="11" fill="#333" text-anchor="middle">
-        <line x1="30" y1="33" x2="30" y2="43" stroke="#555"/>  <text x="30" y="55">0</text>
-        <line x1="70" y1="33" x2="70" y2="43" stroke="#555"/>  <text x="70" y="55">1</text>
-        <line x1="110" y1="33" x2="110" y2="43" stroke="#555"/> <text x="110" y="55">2</text>
-        <line x1="150" y1="33" x2="150" y2="43" stroke="#555"/> <text x="150" y="55">3</text>
-        <line x1="190" y1="33" x2="190" y2="43" stroke="#555"/> <text x="190" y="55">4</text>
-        <line x1="230" y1="33" x2="230" y2="43" stroke="#555"/> <text x="230" y="55">5</text>
-        <line x1="270" y1="33" x2="270" y2="43" stroke="#555"/> <text x="270" y="55">6</text>
-        <line x1="310" y1="33" x2="310" y2="43" stroke="#555"/> <text x="310" y="55">7</text>
-      </g>
-      <line x1="110" y1="38" x2="310" y2="38" stroke="#e74c3c" stroke-width="3"/>
-      <line x1="110" y1="20" x2="310" y2="20" stroke="#e74c3c" stroke-width="1.5" stroke-dasharray="4"/>
-      <text x="210" y="16" font-size="12" fill="#c0392b" text-anchor="middle">d = 5</text>
-      <circle cx="310" cy="38" r="5" fill="#2980b9"/>
-      <text x="310" y="12" font-size="12" fill="#2980b9" text-anchor="middle">A</text>
-      <circle cx="110" cy="38" r="5" fill="#e74c3c"/>
-      <text x="110" y="12" font-size="12" fill="#c0392b" text-anchor="middle">B</text>
-    </svg>
-  </div>
-</div>
+  const compareBtn = document.createElement('button');
+  compareBtn.className = 'grupo-tab';
+  compareBtn.textContent = '⇄ Comparar grupos';
+  compareBtn.onclick = () => showCompare(carrera);
+  tabs.appendChild(compareBtn);
 
-<!-- h) -->
-<div class="exercise">
-  <div class="exercise-label">h)</div>
-  <div class="problem">A(5) y B(−4)</div>
-  <div class="solution">d(A, B) = |5 − (−4)| = |9| = 9</div>
-  <div class="result">Por lo tanto, d(A, B) = 9.</div>
-  <div class="vis-block" style="margin-top:10px;">
-    <div class="vis-title">Recta numérica — h)</div>
-    <svg width="420" height="70" viewBox="0 0 420 70">
-      <line x1="20" y1="38" x2="400" y2="38" stroke="#555" stroke-width="1.5"/>
-      <polygon points="400,33 410,38 400,43" fill="#555"/>
-      <g font-size="10" fill="#333" text-anchor="middle">
-        <line x1="30" y1="33" x2="30" y2="43" stroke="#555"/>  <text x="30" y="55">−4</text>
-        <line x1="65" y1="33" x2="65" y2="43" stroke="#555"/>  <text x="65" y="55">−3</text>
-        <line x1="100" y1="33" x2="100" y2="43" stroke="#555"/> <text x="100" y="55">−2</text>
-        <line x1="135" y1="33" x2="135" y2="43" stroke="#555"/> <text x="135" y="55">−1</text>
-        <line x1="170" y1="33" x2="170" y2="43" stroke="#555"/> <text x="170" y="55">0</text>
-        <line x1="205" y1="33" x2="205" y2="43" stroke="#555"/> <text x="205" y="55">1</text>
-        <line x1="240" y1="33" x2="240" y2="43" stroke="#555"/> <text x="240" y="55">2</text>
-        <line x1="275" y1="33" x2="275" y2="43" stroke="#555"/> <text x="275" y="55">3</text>
-        <line x1="310" y1="33" x2="310" y2="43" stroke="#555"/> <text x="310" y="55">4</text>
-        <line x1="345" y1="33" x2="345" y2="43" stroke="#555"/> <text x="345" y="55">5</text>
-      </g>
-      <line x1="30" y1="38" x2="345" y2="38" stroke="#e74c3c" stroke-width="3"/>
-      <line x1="30" y1="20" x2="345" y2="20" stroke="#e74c3c" stroke-width="1.5" stroke-dasharray="4"/>
-      <text x="187" y="16" font-size="12" fill="#c0392b" text-anchor="middle">d = 9</text>
-      <circle cx="345" cy="38" r="5" fill="#2980b9"/>
-      <text x="345" y="12" font-size="12" fill="#2980b9" text-anchor="middle">A</text>
-      <circle cx="30" cy="38" r="5" fill="#e74c3c"/>
-      <text x="30" y="12" font-size="12" fill="#c0392b" text-anchor="middle">B</text>
-    </svg>
-  </div>
-</div>
+  grupos.forEach(g => {
+    const btn = document.createElement('button');
+    btn.className = 'grupo-tab';
+    btn.textContent = 'Grupo ' + g;
+    btn.id = 'tab-' + g;
+    btn.onclick = () => selectGrupo(carrera, g);
+    tabs.appendChild(btn);
+  });
 
-<!-- ========== PLANE SECTION ========== -->
-<div class="section-header">Literales i) – o): Puntos sobre el plano cartesiano</div>
-<p style="color:#555;font-size:0.95em;">Fórmula: d(A, B) = √[(x₂ − x₁)² + (y₂ − y₁)²]</p>
+  document.getElementById('compare-view').classList.remove('visible');
+  document.getElementById('class-list').classList.remove('visible');
+  sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
 
-<!-- Helper: reusable coordinate plane via inline SVG -->
+function setActiveTab(id) {
+  document.querySelectorAll('.grupo-tab').forEach(t => t.classList.remove('active'));
+  if (id) document.getElementById(id).classList.add('active');
+}
 
-<!-- i) A(5,6) B(2,3) -->
-<div class="exercise">
-  <div class="exercise-label">i)</div>
-  <div class="problem">A(5, 6) y B(2, 3)</div>
-  <div class="solution">
-    d(A, B) = √[(5−2)² + (6−3)²] = √[3² + 3²] = √[9 + 9] = √18 = 3√2
-  </div>
-  <div class="result">Por lo tanto, d(A, B) = 3√2.</div>
-  <!-- Plane: range x: 0–7, y: 0–8. Scale: 40px per unit. Origin at (30,350) -->
-  <div class="vis-block" style="margin-top:10px;">
-    <div class="vis-title">Plano cartesiano — i)</div>
-    <svg width="330" height="360" viewBox="0 0 330 360">
-      <!-- grid -->
-      <g stroke="#dde" stroke-width="0.5">
-        <line x1="30" y1="10" x2="30" y2="350"/> <line x1="70" y1="10" x2="70" y2="350"/>
-        <line x1="110" y1="10" x2="110" y2="350"/> <line x1="150" y1="10" x2="150" y2="350"/>
-        <line x1="190" y1="10" x2="190" y2="350"/> <line x1="230" y1="10" x2="230" y2="350"/>
-        <line x1="270" y1="10" x2="270" y2="350"/> <line x1="310" y1="10" x2="310" y2="350"/>
-        <line x1="10" y1="30" x2="320" y2="30"/> <line x1="10" y1="70" x2="320" y2="70"/>
-        <line x1="10" y1="110" x2="320" y2="110"/> <line x1="10" y1="150" x2="320" y2="150"/>
-        <line x1="10" y1="190" x2="320" y2="190"/> <line x1="10" y1="230" x2="320" y2="230"/>
-        <line x1="10" y1="270" x2="320" y2="270"/> <line x1="10" y1="310" x2="320" y2="310"/>
-        <line x1="10" y1="350" x2="320" y2="350"/>
-      </g>
-      <!-- axes -->
-      <line x1="30" y1="10" x2="30" y2="355" stroke="#555" stroke-width="1.5"/>
-      <line x1="25" y1="350" x2="320" y2="350" stroke="#555" stroke-width="1.5"/>
-      <polygon points="320,345 328,350 320,355" fill="#555"/>
-      <polygon points="25,10 30,2 35,10" fill="#555"/>
-      <!-- tick labels x -->
-      <g font-size="10" fill="#333" text-anchor="middle">
-        <text x="70" y="363">1</text><text x="110" y="363">2</text>
-        <text x="150" y="363">3</text><text x="190" y="363">4</text>
-        <text x="230" y="363">5</text><text x="270" y="363">6</text>
-        <text x="310" y="363">7</text>
-      </g>
-      <!-- tick labels y -->
-      <g font-size="10" fill="#333" text-anchor="end">
-        <text x="26" y="314">1</text><text x="26" y="274">2</text>
-        <text x="26" y="234">3</text><text x="26" y="194">4</text>
-        <text x="26" y="154">5</text><text x="26" y="114">6</text>
-        <text x="26" y="74">7</text><text x="26" y="34">8</text>
-      </g>
-      <!-- axis labels -->
-      <text x="322" y="354" font-size="12" fill="#333">x</text>
-      <text x="20" y="6" font-size="12" fill="#333">y</text>
-      <!-- A(5,6) → pixel (30+5*40, 350-6*40) = (230,110) -->
-      <!-- B(2,3) → pixel (30+2*40, 350-3*40) = (110,230) -->
-      <line x1="230" y1="110" x2="110" y2="230" stroke="#e74c3c" stroke-width="2.5"/>
-      <!-- dashed helper lines -->
-      <line x1="110" y1="230" x2="230" y2="230" stroke="#aaa" stroke-width="1" stroke-dasharray="5"/>
-      <line x1="230" y1="110" x2="230" y2="230" stroke="#aaa" stroke-width="1" stroke-dasharray="5"/>
-      <circle cx="230" cy="110" r="5" fill="#2980b9"/>
-      <text x="240" y="106" font-size="12" fill="#2980b9">A(5,6)</text>
-      <circle cx="110" cy="230" r="5" fill="#e74c3c"/>
-      <text x="115" y="248" font-size="12" fill="#c0392b">B(2,3)</text>
-      <text x="190" y="250" font-size="11" fill="#555">3</text>
-      <text x="238" y="180" font-size="11" fill="#555">3</text>
-      <text x="148" y="162" font-size="11" fill="#c0392b">3√2</text>
-    </svg>
-  </div>
-</div>
+function showCompare(carrera) {
+  setActiveTab(null);
+  document.querySelectorAll('.grupo-tab')[0].classList.add('active');
+  document.getElementById('class-list').classList.remove('visible');
 
-<!-- j) A(3,2) B(-2,1) -->
-<div class="exercise">
-  <div class="exercise-label">j)</div>
-  <div class="problem">A(3, 2) y B(−2, 1)</div>
-  <div class="solution">
-    d(A, B) = √[(3−(−2))² + (2−1)²] = √[5² + 1²] = √[25 + 1] = √26
-  </div>
-  <div class="result">Por lo tanto, d(A, B) = √26.</div>
-  <!-- x: -3 to 5, y: -1 to 4. scale 42px. Origin at pixel (126+3*42, 350-0) -->
-  <div class="vis-block" style="margin-top:10px;">
-    <div class="vis-title">Plano cartesiano — j)</div>
-    <svg width="370" height="300" viewBox="0 0 370 300">
-      <!-- Origin: x0=150, y0=255. scale=42 -->
-      <g stroke="#dde" stroke-width="0.5">
-        <line x1="150" y1="10" x2="150" y2="280"/> <!-- x=0 -->
-        <line x1="108" y1="10" x2="108" y2="280"/> <!-- x=-1 -->
-        <line x1="66" y1="10" x2="66" y2="280"/>   <!-- x=-2 -->
-        <line x1="24" y1="10" x2="24" y2="280"/>    <!-- x=-3 -->
-        <line x1="192" y1="10" x2="192" y2="280"/> <!-- x=1 -->
-        <line x1="234" y1="10" x2="234" y2="280"/> <!-- x=2 -->
-        <line x1="276" y1="10" x2="276" y2="280"/> <!-- x=3 -->
-        <line x1="318" y1="10" x2="318" y2="280"/> <!-- x=4 -->
-        <line x1="10" y1="255" x2="360" y2="255"/>  <!-- y=0 -->
-        <line x1="10" y1="213" x2="360" y2="213"/>  <!-- y=1 -->
-        <line x1="10" y1="171" x2="360" y2="171"/>  <!-- y=2 -->
-        <line x1="10" y1="129" x2="360" y2="129"/>  <!-- y=3 -->
-        <line x1="10" y1="87" x2="360" y2="87"/>    <!-- y=4 -->
-      </g>
-      <line x1="150" y1="10" x2="150" y2="280" stroke="#555" stroke-width="1.5"/>
-      <line x1="10" y1="255" x2="360" y2="255" stroke="#555" stroke-width="1.5"/>
-      <polygon points="358,250 366,255 358,260" fill="#555"/>
-      <polygon points="145,12 150,4 155,12" fill="#555"/>
-      <g font-size="10" fill="#333" text-anchor="middle">
-        <text x="24" y="268">−3</text><text x="66" y="268">−2</text>
-        <text x="108" y="268">−1</text><text x="150" y="268">0</text>
-        <text x="192" y="268">1</text><text x="234" y="268">2</text>
-        <text x="276" y="268">3</text><text x="318" y="268">4</text>
-      </g>
-      <g font-size="10" fill="#333" text-anchor="end">
-        <text x="143" y="217">1</text><text x="143" y="175">2</text>
-        <text x="143" y="133">3</text><text x="143" y="91">4</text>
-      </g>
-      <text x="362" y="259" font-size="12" fill="#333">x</text>
-      <text x="140" y="6" font-size="12" fill="#333">y</text>
-      <!-- A(3,2) → (150+3*42, 255-2*42) = (276, 171) -->
-      <!-- B(-2,1) → (150-2*42, 255-1*42) = (66, 213) -->
-      <line x1="276" y1="171" x2="66" y2="213" stroke="#e74c3c" stroke-width="2.5"/>
-      <line x1="66" y1="213" x2="276" y2="213" stroke="#aaa" stroke-width="1" stroke-dasharray="5"/>
-      <line x1="276" y1="171" x2="276" y2="213" stroke="#aaa" stroke-width="1" stroke-dasharray="5"/>
-      <circle cx="276" cy="171" r="5" fill="#2980b9"/>
-      <text x="283" y="167" font-size="12" fill="#2980b9">A(3,2)</text>
-      <circle cx="66" cy="213" r="5" fill="#e74c3c"/>
-      <text x="10" y="209" font-size="12" fill="#c0392b">B(−2,1)</text>
-      <text x="155" y="228" font-size="11" fill="#555">5</text>
-      <text x="282" y="197" font-size="11" fill="#555">1</text>
-      <text x="155" y="185" font-size="11" fill="#c0392b">√26</text>
-    </svg>
-  </div>
-</div>
+  const cv = document.getElementById('compare-view');
+  cv.classList.add('visible');
 
-<!-- k) A(4,6) B(-5,-3) -->
-<div class="exercise">
-  <div class="exercise-label">k)</div>
-  <div class="problem">A(4, 6) y B(−5, −3)</div>
-  <div class="solution">
-    d(A, B) = √[(4−(−5))² + (6−(−3))²] = √[9² + 9²] = √[81 + 81] = √162 = 9√2
-  </div>
-  <div class="result">Por lo tanto, d(A, B) = 9√2.</div>
-  <div class="vis-block" style="margin-top:10px;">
-    <div class="vis-title">Plano cartesiano — k)</div>
-    <!-- x: -6 to 6, y: -4 to 8. scale=30. Origin at (30+6*30, 30+8*30) = (210, 270) -->
-    <svg width="400" height="380" viewBox="0 0 400 380">
-      <g stroke="#dde" stroke-width="0.5">
-        <line x1="30" y1="10" x2="30" y2="370"/> <line x1="60" y1="10" x2="60" y2="370"/>
-        <line x1="90" y1="10" x2="90" y2="370"/> <line x1="120" y1="10" x2="120" y2="370"/>
-        <line x1="150" y1="10" x2="150" y2="370"/> <line x1="180" y1="10" x2="180" y2="370"/>
-        <line x1="210" y1="10" x2="210" y2="370"/> <line x1="240" y1="10" x2="240" y2="370"/>
-        <line x1="270" y1="10" x2="270" y2="370"/> <line x1="300" y1="10" x2="300" y2="370"/>
-        <line x1="330" y1="10" x2="330" y2="370"/> <line x1="360" y1="10" x2="360" y2="370"/>
-        <line x1="10" y1="30" x2="390" y2="30"/> <line x1="10" y1="60" x2="390" y2="60"/>
-        <line x1="10" y1="90" x2="390" y2="90"/> <line x1="10" y1="120" x2="390" y2="120"/>
-        <line x1="10" y1="150" x2="390" y2="150"/> <line x1="10" y1="180" x2="390" y2="180"/>
-        <line x1="10" y1="210" x2="390" y2="210"/> <line x1="10" y1="240" x2="390" y2="240"/>
-        <line x1="10" y1="270" x2="390" y2="270"/> <line x1="10" y1="300" x2="390" y2="300"/>
-        <line x1="10" y1="330" x2="390" y2="330"/> <line x1="10" y1="360" x2="390" y2="360"/>
-      </g>
-      <!-- Origin at (210,270) scale 30 -->
-      <line x1="210" y1="10" x2="210" y2="375" stroke="#555" stroke-width="1.5"/>
-      <line x1="10" y1="270" x2="390" y2="270" stroke="#555" stroke-width="1.5"/>
-      <polygon points="388,265 396,270 388,275" fill="#555"/>
-      <polygon points="205,12 210,4 215,12" fill="#555"/>
-      <g font-size="10" fill="#333" text-anchor="middle">
-        <text x="30" y="283">−6</text><text x="60" y="283">−5</text><text x="90" y="283">−4</text>
-        <text x="120" y="283">−3</text><text x="150" y="283">−2</text><text x="180" y="283">−1</text>
-        <text x="210" y="283">0</text><text x="240" y="283">1</text><text x="270" y="283">2</text>
-        <text x="300" y="283">3</text><text x="330" y="283">4</text><text x="360" y="283">5</text>
-      </g>
-      <g font-size="10" fill="#333" text-anchor="end">
-        <text x="205" y="364">−3</text><text x="205" y="334">−2</text><text x="205" y="304">−1</text>
-        <text x="205" y="244">1</text><text x="205" y="214">2</text><text x="205" y="184">3</text>
-        <text x="205" y="154">4</text><text x="205" y="124">5</text><text x="205" y="94">6</text>
-        <text x="205" y="64">7</text><text x="205" y="34">8</text>
-      </g>
-      <text x="392" y="274" font-size="12" fill="#333">x</text>
-      <text x="198" y="6" font-size="12" fill="#333">y</text>
-      <!-- A(4,6) → (210+4*30, 270-6*30) = (330,90) -->
-      <!-- B(-5,-3) → (210-5*30, 270+3*30) = (60,360) -->
-      <line x1="330" y1="90" x2="60" y2="360" stroke="#e74c3c" stroke-width="2.5"/>
-      <line x1="60" y1="360" x2="330" y2="360" stroke="#aaa" stroke-width="1" stroke-dasharray="5"/>
-      <line x1="330" y1="90" x2="330" y2="360" stroke="#aaa" stroke-width="1" stroke-dasharray="5"/>
-      <circle cx="330" cy="90" r="5" fill="#2980b9"/>
-      <text x="336" y="86" font-size="12" fill="#2980b9">A(4,6)</text>
-      <circle cx="60" cy="360" r="5" fill="#e74c3c"/>
-      <text x="2" y="356" font-size="12" fill="#c0392b">B(−5,−3)</text>
-      <text x="195" y="375" font-size="11" fill="#555">9</text>
-      <text x="336" y="230" font-size="11" fill="#555">9</text>
-      <text x="170" y="210" font-size="11" fill="#c0392b">9√2</text>
-    </svg>
-  </div>
-</div>
+  const grupos = DATA[carrera].grupos;
+  const grupoKeys = Object.keys(grupos);
+  const materiaNames = grupos[grupoKeys[0]].materias.map(m => m.nombre);
 
-<!-- l) A(7,2) B(1,-4) -->
-<div class="exercise">
-  <div class="exercise-label">l)</div>
-  <div class="problem">A(7, 2) y B(1, −4)</div>
-  <div class="solution">
-    d(A, B) = √[(7−1)² + (2−(−4))²] = √[6² + 6²] = √[36 + 36] = √72 = 6√2
-  </div>
-  <div class="result">Por lo tanto, d(A, B) = 6√2.</div>
-  <div class="vis-block" style="margin-top:10px;">
-    <div class="vis-title">Plano cartesiano — l)</div>
-    <!-- x: 0-9, y: -5 to 4. scale=35. Origin at (30, 30+5*35)=(30,205) -->
-    <svg width="360" height="340" viewBox="0 0 360 340">
-      <g stroke="#dde" stroke-width="0.5">
-        <line x1="30" y1="10" x2="30" y2="330"/> <line x1="65" y1="10" x2="65" y2="330"/>
-        <line x1="100" y1="10" x2="100" y2="330"/> <line x1="135" y1="10" x2="135" y2="330"/>
-        <line x1="170" y1="10" x2="170" y2="330"/> <line x1="205" y1="10" x2="205" y2="330"/>
-        <line x1="240" y1="10" x2="240" y2="330"/> <line x1="275" y1="10" x2="275" y2="330"/>
-        <line x1="310" y1="10" x2="310" y2="330"/> <line x1="345" y1="10" x2="345" y2="330"/>
-        <line x1="10" y1="30" x2="355" y2="30"/> <line x1="10" y1="65" x2="355" y2="65"/>
-        <line x1="10" y1="100" x2="355" y2="100"/> <line x1="10" y1="135" x2="355" y2="135"/>
-        <line x1="10" y1="170" x2="355" y2="170"/> <line x1="10" y1="205" x2="355" y2="205"/>
-        <line x1="10" y1="240" x2="355" y2="240"/> <line x1="10" y1="275" x2="355" y2="275"/>
-        <line x1="10" y1="310" x2="355" y2="310"/>
-      </g>
-      <!-- Origin: x0=30, y0=205, scale=35 -->
-      <line x1="30" y1="10" x2="30" y2="330" stroke="#555" stroke-width="1.5"/>
-      <line x1="10" y1="205" x2="355" y2="205" stroke="#555" stroke-width="1.5"/>
-      <polygon points="353,200 361,205 353,210" fill="#555"/>
-      <polygon points="25,12 30,4 35,12" fill="#555"/>
-      <g font-size="10" fill="#333" text-anchor="middle">
-        <text x="30" y="218">0</text><text x="65" y="218">1</text><text x="100" y="218">2</text>
-        <text x="135" y="218">3</text><text x="170" y="218">4</text><text x="205" y="218">5</text>
-        <text x="240" y="218">6</text><text x="275" y="218">7</text><text x="310" y="218">8</text>
-      </g>
-      <g font-size="10" fill="#333" text-anchor="end">
-        <text x="26" y="314">−3</text><text x="26" y="279">−2</text><text x="26" y="244">−1</text>
-        <text x="26" y="174">1</text><text x="26" y="139">2</text><text x="26" y="104">3</text><text x="26" y="69">4</text>
-      </g>
-      <text x="357" y="209" font-size="12" fill="#333">x</text>
-      <text x="18" y="6" font-size="12" fill="#333">y</text>
-      <!-- A(7,2) → (30+7*35, 205-2*35) = (275,135) -->
-      <!-- B(1,-4) → (30+1*35, 205+4*35) = (65,345)... cap at 320 -->
-      <!-- B(1,-4) → y = 205+4*35 = 345, use 325 -->
-      <line x1="275" y1="135" x2="65" y2="345" stroke="#e74c3c" stroke-width="2.5"/>
-      <line x1="65" y1="345" x2="275" y2="345" stroke="#aaa" stroke-width="1" stroke-dasharray="5"/>
-      <line x1="275" y1="135" x2="275" y2="345" stroke="#aaa" stroke-width="1" stroke-dasharray="5"/>
-      <circle cx="275" cy="135" r="5" fill="#2980b9"/>
-      <text x="280" y="130" font-size="12" fill="#2980b9">A(7,2)</text>
-      <circle cx="65" cy="345" r="5" fill="#e74c3c"/>
-      <text x="10" y="342" font-size="12" fill="#c0392b">B(1,−4)</text>
-      <text x="170" y="360" font-size="11" fill="#555">6</text>
-      <text x="282" y="245" font-size="11" fill="#555">6</text>
-      <text x="148" y="222" font-size="11" fill="#c0392b">6√2</text>
-    </svg>
-  </div>
-</div>
+  let html = '<div class="compare-grid">';
+  materiaNames.forEach(mname => {
+    html += '<div class="compare-row">';
+    html += `<div class="compare-row-header">📚 ${mname}</div>`;
+    html += '<div class="compare-row-body">';
+    grupoKeys.forEach(gk => {
+      const mat = grupos[gk].materias.find(m => m.nombre === mname);
+      html += `<div class="compare-cell"><div class="grp-label">GRUPO ${gk}</div>`;
+      if (mat) {
+        html += `<div style="font-size:11px;color:#0B2A5C;margin-bottom:4px;">👤 ${mat.docente}</div>`;
+        mat.sesiones.forEach(s => {
+          const cls = s.modalidad === 'virtual' ? 'virtual' : 'presencial';
+          html += `<div style="margin:3px 0;font-size:11px;">${s.dia} ${s.inicio}–${s.fin} <span class="modalidad-badge ${cls}">${s.modalidad === 'virtual' ? '🌐 Virtual' : '🏫 ' + s.aula}</span></div>`;
+        });
+      }
+      html += '</div>';
+    });
+    html += '</div></div>';
+  });
+  html += '</div>';
+  cv.innerHTML = html;
+}
 
-<!-- m) A(-3,4) B(1,3) -->
-<div class="exercise">
-  <div class="exercise-label">m)</div>
-  <div class="problem">A(−3, 4) y B(1, 3)</div>
-  <div class="solution">
-    d(A, B) = √[(−3−1)² + (4−3)²] = √[(−4)² + 1²] = √[16 + 1] = √17
-  </div>
-  <div class="result">Por lo tanto, d(A, B) = √17.</div>
-  <div class="vis-block" style="margin-top:10px;">
-    <div class="vis-title">Plano cartesiano — m)</div>
-    <!-- x: -4 to 3, y: 0 to 6. scale=42. Origin at (42*4+30, 42*6+20)=(198,272) -->
-    <svg width="340" height="310" viewBox="0 0 340 310">
-      <g stroke="#dde" stroke-width="0.5">
-        <line x1="30" y1="10" x2="30" y2="290"/> <line x1="72" y1="10" x2="72" y2="290"/>
-        <line x1="114" y1="10" x2="114" y2="290"/> <line x1="156" y1="10" x2="156" y2="290"/>
-        <line x1="198" y1="10" x2="198" y2="290"/> <line x1="240" y1="10" x2="240" y2="290"/>
-        <line x1="282" y1="10" x2="282" y2="290"/> <line x1="324" y1="10" x2="324" y2="290"/>
-        <line x1="10" y1="20" x2="335" y2="20"/> <line x1="10" y1="62" x2="335" y2="62"/>
-        <line x1="10" y1="104" x2="335" y2="104"/> <line x1="10" y1="146" x2="335" y2="146"/>
-        <line x1="10" y1="188" x2="335" y2="188"/> <line x1="10" y1="230" x2="335" y2="230"/>
-        <line x1="10" y1="272" x2="335" y2="272"/>
-      </g>
-      <!-- Origin at (198, 272), scale 42 -->
-      <line x1="198" y1="10" x2="198" y2="295" stroke="#555" stroke-width="1.5"/>
-      <line x1="10" y1="272" x2="335" y2="272" stroke="#555" stroke-width="1.5"/>
-      <polygon points="333,267 341,272 333,277" fill="#555"/>
-      <polygon points="193,12 198,4 203,12" fill="#555"/>
-      <g font-size="10" fill="#333" text-anchor="middle">
-        <text x="30" y="285">−4</text><text x="72" y="285">−3</text><text x="114" y="285">−2</text>
-        <text x="156" y="285">−1</text><text x="198" y="285">0</text><text x="240" y="285">1</text>
-        <text x="282" y="285">2</text><text x="324" y="285">3</text>
-      </g>
-      <g font-size="10" fill="#333" text-anchor="end">
-        <text x="193" y="234">1</text><text x="193" y="192">2</text><text x="193" y="150">3</text>
-        <text x="193" y="108">4</text><text x="193" y="66">5</text><text x="193" y="24">6</text>
-      </g>
-      <text x="337" y="276" font-size="12" fill="#333">x</text>
-      <text x="186" y="6" font-size="12" fill="#333">y</text>
-      <!-- A(-3,4) → (198-3*42, 272-4*42) = (72, 104) -->
-      <!-- B(1,3)  → (198+1*42, 272-3*42) = (240, 146) -->
-      <line x1="72" y1="104" x2="240" y2="146" stroke="#e74c3c" stroke-width="2.5"/>
-      <line x1="72" y1="146" x2="240" y2="146" stroke="#aaa" stroke-width="1" stroke-dasharray="5"/>
-      <line x1="72" y1="104" x2="72" y2="146" stroke="#aaa" stroke-width="1" stroke-dasharray="5"/>
-      <circle cx="72" cy="104" r="5" fill="#2980b9"/>
-      <text x="20" y="100" font-size="12" fill="#2980b9">A(−3,4)</text>
-      <circle cx="240" cy="146" r="5" fill="#e74c3c"/>
-      <text x="245" y="142" font-size="12" fill="#c0392b">B(1,3)</text>
-      <text x="156" y="160" font-size="11" fill="#555">4</text>
-      <text x="60" y="130" font-size="11" fill="#555">1</text>
-      <text x="148" y="118" font-size="11" fill="#c0392b">√17</text>
-    </svg>
-  </div>
-</div>
+function selectGrupo(carrera, grupo) {
+  currentCarrera = carrera;
+  currentGrupo = grupo;
+  enrolled = {};
+  updateActionBar();
 
-<!-- n) A(0,0) B(4,-5) -->
-<div class="exercise">
-  <div class="exercise-label">n)</div>
-  <div class="problem">A(0, 0) y B(4, −5)</div>
-  <div class="solution">
-    d(A, B) = √[(0−4)² + (0−(−5))²] = √[(−4)² + 5²] = √[16 + 25] = √41
-  </div>
-  <div class="result">Por lo tanto, d(A, B) = √41.</div>
-  <div class="vis-block" style="margin-top:10px;">
-    <div class="vis-title">Plano cartesiano — n)</div>
-    <!-- x: -1 to 6, y: -6 to 2. scale=38. Origin at (30+38, 30+2*38)=(68,106) -->
-    <svg width="310" height="360" viewBox="0 0 310 360">
-      <g stroke="#dde" stroke-width="0.5">
-        <line x1="30" y1="10" x2="30" y2="345"/> <line x1="68" y1="10" x2="68" y2="345"/>
-        <line x1="106" y1="10" x2="106" y2="345"/> <line x1="144" y1="10" x2="144" y2="345"/>
-        <line x1="182" y1="10" x2="182" y2="345"/> <line x1="220" y1="10" x2="220" y2="345"/>
-        <line x1="258" y1="10" x2="258" y2="345"/> <line x1="296" y1="10" x2="296" y2="345"/>
-        <line x1="10" y1="30" x2="305" y2="30"/> <line x1="10" y1="68" x2="305" y2="68"/>
-        <line x1="10" y1="106" x2="305" y2="106"/> <line x1="10" y1="144" x2="305" y2="144"/>
-        <line x1="10" y1="182" x2="305" y2="182"/> <line x1="10" y1="220" x2="305" y2="220"/>
-        <line x1="10" y1="258" x2="305" y2="258"/> <line x1="10" y1="296" x2="305" y2="296"/>
-        <line x1="10" y1="334" x2="305" y2="334"/>
-      </g>
-      <!-- Origin at (68,106), scale 38 -->
-      <line x1="68" y1="10" x2="68" y2="350" stroke="#555" stroke-width="1.5"/>
-      <line x1="10" y1="106" x2="305" y2="106" stroke="#555" stroke-width="1.5"/>
-      <polygon points="303,101 311,106 303,111" fill="#555"/>
-      <polygon points="63,12 68,4 73,12" fill="#555"/>
-      <g font-size="10" fill="#333" text-anchor="middle">
-        <text x="30" y="119">−1</text><text x="68" y="119">0</text><text x="106" y="119">1</text>
-        <text x="144" y="119">2</text><text x="182" y="119">3</text><text x="220" y="119">4</text>
-        <text x="258" y="119">5</text><text x="296" y="119">6</text>
-      </g>
-      <g font-size="10" fill="#333" text-anchor="end">
-        <text x="63" y="72">2</text><text x="63" y="110">1</text>
-        <text x="63" y="148">−1</text><text x="63" y="186">−2</text>
-        <text x="63" y="224">−3</text><text x="63" y="262">−4</text>
-        <text x="63" y="300">−5</text><text x="63" y="338">−6</text>
-      </g>
-      <text x="307" y="110" font-size="12" fill="#333">x</text>
-      <text x="56" y="6" font-size="12" fill="#333">y</text>
-      <!-- A(0,0) → (68, 106) -->
-      <!-- B(4,-5) → (68+4*38, 106+5*38) = (220, 296) -->
-      <line x1="68" y1="106" x2="220" y2="296" stroke="#e74c3c" stroke-width="2.5"/>
-      <line x1="68" y1="296" x2="220" y2="296" stroke="#aaa" stroke-width="1" stroke-dasharray="5"/>
-      <line x1="68" y1="106" x2="68" y2="296" stroke="#aaa" stroke-width="1" stroke-dasharray="5"/>
-      <circle cx="68" cy="106" r="5" fill="#2980b9"/>
-      <text x="74" y="100" font-size="12" fill="#2980b9">A(0,0)</text>
-      <circle cx="220" cy="296" r="5" fill="#e74c3c"/>
-      <text x="225" y="292" font-size="12" fill="#c0392b">B(4,−5)</text>
-      <text x="144" y="312" font-size="11" fill="#555">4</text>
-      <text x="52" y="205" font-size="11" fill="#555">5</text>
-      <text x="148" y="188" font-size="11" fill="#c0392b">√41</text>
-    </svg>
-  </div>
-</div>
+  setActiveTab('tab-' + grupo);
+  document.getElementById('compare-view').classList.remove('visible');
 
-<!-- ñ) A(-5,4) B(2,-1) -->
-<div class="exercise">
-  <div class="exercise-label">ñ)</div>
-  <div class="problem">A(−5, 4) y B(2, −1)</div>
-  <div class="solution">
-    d(A, B) = √[(−5−2)² + (4−(−1))²] = √[(−7)² + 5²] = √[49 + 25] = √74
-  </div>
-  <div class="result">Por lo tanto, d(A, B) = √74.</div>
-  <div class="vis-block" style="margin-top:10px;">
-    <div class="vis-title">Plano cartesiano — ñ)</div>
-    <!-- x: -6 to 4, y: -3 to 6. scale=34. Origin at (30+6*34, 34+6*34)=(234,238) -->
-    <svg width="380" height="360" viewBox="0 0 380 360">
-      <g stroke="#dde" stroke-width="0.5">
-        <line x1="30" y1="10" x2="30" y2="345"/> <line x1="64" y1="10" x2="64" y2="345"/>
-        <line x1="98" y1="10" x2="98" y2="345"/> <line x1="132" y1="10" x2="132" y2="345"/>
-        <line x1="166" y1="10" x2="166" y2="345"/> <line x1="200" y1="10" x2="200" y2="345"/>
-        <line x1="234" y1="10" x2="234" y2="345"/> <line x1="268" y1="10" x2="268" y2="345"/>
-        <line x1="302" y1="10" x2="302" y2="345"/> <line x1="336" y1="10" x2="336" y2="345"/>
-        <line x1="370" y1="10" x2="370" y2="345"/>
-        <line x1="10" y1="34" x2="375" y2="34"/> <line x1="10" y1="68" x2="375" y2="68"/>
-        <line x1="10" y1="102" x2="375" y2="102"/> <line x1="10" y1="136" x2="375" y2="136"/>
-        <line x1="10" y1="170" x2="375" y2="170"/> <line x1="10" y1="204" x2="375" y2="204"/>
-        <line x1="10" y1="238" x2="375" y2="238"/> <line x1="10" y1="272" x2="375" y2="272"/>
-        <line x1="10" y1="306" x2="375" y2="306"/> <line x1="10" y1="340" x2="375" y2="340"/>
-      </g>
-      <!-- Origin at (234, 238), scale 34 -->
-      <line x1="234" y1="10" x2="234" y2="350" stroke="#555" stroke-width="1.5"/>
-      <line x1="10" y1="238" x2="375" y2="238" stroke="#555" stroke-width="1.5"/>
-      <polygon points="373,233 381,238 373,243" fill="#555"/>
-      <polygon points="229,12 234,4 239,12" fill="#555"/>
-      <g font-size="10" fill="#333" text-anchor="middle">
-        <text x="30" y="251">−6</text><text x="64" y="251">−5</text><text x="98" y="251">−4</text>
-        <text x="132" y="251">−3</text><text x="166" y="251">−2</text><text x="200" y="251">−1</text>
-        <text x="234" y="251">0</text><text x="268" y="251">1</text><text x="302" y="251">2</text>
-        <text x="336" y="251">3</text><text x="370" y="251">4</text>
-      </g>
-      <g font-size="10" fill="#333" text-anchor="end">
-        <text x="228" y="312">−2</text><text x="228" y="278">−1</text>
-        <text x="228" y="208">1</text><text x="228" y="174">2</text>
-        <text x="228" y="140">3</text><text x="228" y="106">4</text>
-        <text x="228" y="72">5</text><text x="228" y="38">6</text>
-      </g>
-      <text x="377" y="242" font-size="12" fill="#333">x</text>
-      <text x="220" y="6" font-size="12" fill="#333">y</text>
-      <!-- A(-5,4) → (234-5*34, 238-4*34) = (64, 102) -->
-      <!-- B(2,-1) → (234+2*34, 238+1*34) = (302, 272) -->
-      <line x1="64" y1="102" x2="302" y2="272" stroke="#e74c3c" stroke-width="2.5"/>
-      <line x1="64" y1="272" x2="302" y2="272" stroke="#aaa" stroke-width="1" stroke-dasharray="5"/>
-      <line x1="64" y1="102" x2="64" y2="272" stroke="#aaa" stroke-width="1" stroke-dasharray="5"/>
-      <circle cx="64" cy="102" r="5" fill="#2980b9"/>
-      <text x="5" y="98" font-size="12" fill="#2980b9">A(−5,4)</text>
-      <circle cx="302" cy="272" r="5" fill="#e74c3c"/>
-      <text x="307" y="268" font-size="12" fill="#c0392b">B(2,−1)</text>
-      <text x="183" y="288" font-size="11" fill="#555">7</text>
-      <text x="50" y="192" font-size="11" fill="#555">5</text>
-      <text x="155" y="170" font-size="11" fill="#c0392b">√74</text>
-    </svg>
-  </div>
-</div>
+  const cl = document.getElementById('class-list');
+  cl.classList.add('visible');
 
-<!-- o) A(6,-2) B(6,-5) -->
-<div class="exercise">
-  <div class="exercise-label">o)</div>
-  <div class="problem">A(6, −2) y B(6, −5)</div>
-  <div class="solution">
-    d(A, B) = √[(6−6)² + (−2−(−5))²] = √[0 + 3²] = √9 = 3
-  </div>
-  <div class="result">Por lo tanto, d(A, B) = 3.</div>
-  <div class="vis-block" style="margin-top:10px;">
-    <div class="vis-title">Plano cartesiano — o) (segmento vertical)</div>
-    <!-- x: 4 to 8, y: -7 to 0. scale=44. Origin at (30, 30) for y=0 -->
-    <svg width="260" height="380" viewBox="0 0 260 380">
-      <g stroke="#dde" stroke-width="0.5">
-        <line x1="30" y1="10" x2="30" y2="365"/> <line x1="74" y1="10" x2="74" y2="365"/>
-        <line x1="118" y1="10" x2="118" y2="365"/> <line x1="162" y1="10" x2="162" y2="365"/>
-        <line x1="206" y1="10" x2="206" y2="365"/> <line x1="250" y1="10" x2="250" y2="365"/>
-        <line x1="10" y1="30" x2="255" y2="30"/> <line x1="10" y1="74" x2="255" y2="74"/>
-        <line x1="10" y1="118" x2="255" y2="118"/> <line x1="10" y1="162" x2="255" y2="162"/>
-        <line x1="10" y1="206" x2="255" y2="206"/> <line x1="10" y1="250" x2="255" y2="250"/>
-        <line x1="10" y1="294" x2="255" y2="294"/> <line x1="10" y1="338" x2="255" y2="338"/>
-      </g>
-      <!-- Origin at (30,30) for (4,0)? No, let's use x0=30-(4*44)=unused. 
-           Let's say x starts at 4. pixel_x = 30 + (x-4)*44. y0 at y=0: pixel_y = 30. pixel_y = 30 - y*44 -->
-      <!-- x=4 → 30, x=5 → 74, x=6 → 118, x=7 → 162, x=8 → 206 -->
-      <!-- y=0 → 30, y=-1 → 74, y=-2 → 118, y=-3 → 162, y=-4 → 206, y=-5 → 250, y=-6 → 294 -->
-      <line x1="30" y1="10" x2="30" y2="365" stroke="#555" stroke-width="1.5"/>
-      <line x1="10" y1="30" x2="255" y2="30" stroke="#555" stroke-width="1.5"/>
-      <polygon points="253,25 261,30 253,35" fill="#555"/>
-      <polygon points="25,12 30,4 35,12" fill="#555"/>
-      <g font-size="10" fill="#333" text-anchor="middle">
-        <text x="30" y="43">4</text><text x="74" y="43">5</text><text x="118" y="43">6</text>
-        <text x="162" y="43">7</text><text x="206" y="43">8</text>
-      </g>
-      <g font-size="10" fill="#333" text-anchor="end">
-        <text x="26" y="78">−1</text><text x="26" y="122">−2</text><text x="26" y="166">−3</text>
-        <text x="26" y="210">−4</text><text x="26" y="254">−5</text><text x="26" y="298">−6</text>
-      </g>
-      <text x="257" y="34" font-size="12" fill="#333">x</text>
-      <text x="18" y="6" font-size="12" fill="#333">y</text>
-      <!-- A(6,-2) → (118, 118) -->
-      <!-- B(6,-5) → (118, 250) -->
-      <line x1="118" y1="118" x2="118" y2="250" stroke="#e74c3c" stroke-width="3"/>
-      <line x1="80" y1="118" x2="155" y2="118" stroke="#aaa" stroke-width="1" stroke-dasharray="5"/>
-      <line x1="80" y1="250" x2="155" y2="250" stroke="#aaa" stroke-width="1" stroke-dasharray="5"/>
-      <circle cx="118" cy="118" r="5" fill="#2980b9"/>
-      <text x="124" y="114" font-size="12" fill="#2980b9">A(6,−2)</text>
-      <circle cx="118" cy="250" r="5" fill="#e74c3c"/>
-      <text x="124" y="258" font-size="12" fill="#c0392b">B(6,−5)</text>
-      <text x="100" y="190" font-size="12" fill="#c0392b">d = 3</text>
-    </svg>
-  </div>
-</div>
+  const materias = DATA[carrera].grupos[grupo].materias;
+  let html = `<div class="info-panel"><span class="info-icon">ℹ️</span><div class="info-text">Estás viendo el <strong>Grupo ${grupo}</strong> de <strong>${DATA[carrera].nombre}</strong>. Marca las materias que deseas inscribir y luego genera tu comprobante PDF.</div></div>`;
+  html += '<div class="materias-grid">';
 
-<div style="margin-top:40px; padding:12px; background:#eaf5ea; border-left:4px solid #27ae60; border-radius:6px; color:#1e8449; font-size:0.95em;">
-  <strong>Fórmulas utilizadas:</strong><br>
-  • Recta numérica: d(A, B) = |a − b|<br>
-  • Plano cartesiano: d(A, B) = √[(x₂ − x₁)² + (y₂ − y₁)²]
-</div>
+  materias.forEach((mat, idx) => {
+    html += `<div class="materia-card" id="mcard-${idx}">`;
+    html += `<div class="materia-header">`;
+    html += `<div><div class="materia-name">📖 ${mat.nombre}</div><div class="materia-docente">👤 ${mat.docente} &nbsp;·&nbsp; Cupos: ${mat.cupos}</div></div>`;
+    html += `<button class="enroll-btn" id="ebtn-${idx}" onclick="toggleEnroll(${idx})">&nbsp;+ Inscribir&nbsp;</button>`;
+    html += `</div>`;
+    html += `<div class="materia-sesiones">`;
+    mat.sesiones.forEach(s => {
+      const tipoCls = s.tipo === 'Teoría' ? 'tipo-teoria' : 'tipo-practica';
+      const modCls = s.modalidad === 'virtual' ? 'virtual' : 'presencial';
+      const modLabel = s.modalidad === 'virtual' ? '🌐 Virtual' : '🏫 Presencial';
+      html += `<div class="sesion-row">
+        <span class="tipo-badge ${tipoCls}">${s.tipo}</span>
+        <span class="sesion-dia">${s.dia}</span>
+        <span class="sesion-hora">${s.inicio} – ${s.fin}</span>
+        <span class="modalidad-badge ${modCls}">${modLabel}</span>
+        <span class="sesion-aula">${s.edificio} · ${s.aula}</span>
+      </div>`;
+    });
+    html += `</div></div>`;
+  });
 
+  html += '</div>';
+  cl.innerHTML = html;
+}
+
+function toggleEnroll(idx) {
+  const mat = DATA[currentCarrera].grupos[currentGrupo].materias[idx];
+  if (enrolled[idx]) {
+    delete enrolled[idx];
+    document.getElementById('mcard-' + idx).classList.remove('enrolled');
+    const btn = document.getElementById('ebtn-' + idx);
+    btn.classList.remove('enrolled');
+    btn.textContent = '+ Inscribir';
+  } else {
+    enrolled[idx] = mat;
+    document.getElementById('mcard-' + idx).classList.add('enrolled');
+    const btn = document.getElementById('ebtn-' + idx);
+    btn.classList.add('enrolled');
+    btn.textContent = '✓ Inscrita';
+  }
+  updateActionBar();
+}
+
+function updateActionBar() {
+  const count = Object.keys(enrolled).length;
+  const bar = document.getElementById('action-bar');
+  if (count > 0) {
+    bar.classList.add('visible');
+    document.getElementById('enrolled-count').textContent = count + ' materia' + (count !== 1 ? 's' : '') + ' inscrita' + (count !== 1 ? 's' : '');
+    document.getElementById('enrolled-list').textContent = Object.values(enrolled).map(m => m.nombre).join(' · ');
+  } else {
+    bar.classList.remove('visible');
+  }
+}
+
+function generatePDF() {
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+  const W = doc.internal.pageSize.getWidth();
+  const H = doc.internal.pageSize.getHeight();
+  const navy = [11, 42, 92];
+  const gold = [212, 160, 23];
+  const lightBlue = [235, 244, 255];
+  const lightGreen = [237, 250, 243];
+  const white = [255, 255, 255];
+
+  doc.setFillColor(...navy);
+  doc.rect(0, 0, W, 32, 'F');
+  doc.setFillColor(...gold);
+  doc.rect(0, 32, W, 3, 'F');
+
+  doc.setFillColor(...white);
+  doc.circle(20, 16, 9, 'F');
+  doc.setFontSize(7); doc.setTextColor(...navy); doc.setFont('helvetica', 'bold');
+  doc.text('UGB', 20, 17.5, { align: 'center' });
+
+  doc.setFontSize(14); doc.setTextColor(255, 255, 255); doc.setFont('helvetica', 'bold');
+  doc.text('UNIVERSIDAD GERARDO BARRIOS', 35, 13);
+  doc.setFontSize(8); doc.setFont('helvetica', 'normal');
+  doc.text('Facultad de Ingeniería y Arquitectura · San Miguel', 35, 19);
+  doc.setFontSize(9); doc.setFont('helvetica', 'bold');
+  doc.text('COMPROBANTE DE INSCRIPCIÓN · CICLO II 2026', 35, 26);
+
+  let y = 42;
+  const leftM = 14; const rightM = W - 14;
+
+  doc.setFillColor(245, 247, 252);
+  doc.roundedRect(leftM, y, W - 28, 22, 3, 3, 'F');
+  doc.setDrawColor(...navy); doc.setLineWidth(0.5);
+  doc.roundedRect(leftM, y, W - 28, 22, 3, 3, 'S');
+
+  doc.setFontSize(9); doc.setTextColor(...navy); doc.setFont('helvetica', 'bold');
+  doc.text('Carrera:', leftM + 4, y + 7);
+  doc.setFont('helvetica', 'normal'); doc.setTextColor(40, 40, 80);
+  doc.text(DATA[currentCarrera].nombre, leftM + 24, y + 7);
+
+  doc.setFont('helvetica', 'bold'); doc.setTextColor(...navy);
+  doc.text('Grupo:', leftM + 4, y + 14);
+  doc.setFont('helvetica', 'normal'); doc.setTextColor(40, 40, 80);
+  doc.text('Grupo ' + currentGrupo, leftM + 24, y + 14);
+
+  doc.setFont('helvetica', 'bold'); doc.setTextColor(...navy);
+  doc.text('Fecha:', leftM + 80, y + 7);
+  doc.setFont('helvetica', 'normal'); doc.setTextColor(40, 40, 80);
+  doc.text('15 de junio de 2026', leftM + 96, y + 7);
+
+  doc.setFont('helvetica', 'bold'); doc.setTextColor(...navy);
+  doc.text('Total materias:', leftM + 80, y + 14);
+  doc.setFont('helvetica', 'normal'); doc.setTextColor(40, 40, 80);
+  doc.text(Object.keys(enrolled).length + ' inscritas', leftM + 112, y + 14);
+
+  y += 30;
+
+  const mats = Object.values(enrolled);
+  mats.forEach((mat, mi) => {
+    if (y > H - 50) { doc.addPage(); y = 20; }
+
+    doc.setFillColor(...navy);
+    doc.roundedRect(leftM, y, W - 28, 9, 2, 2, 'F');
+    doc.setFontSize(9); doc.setTextColor(255, 255, 255); doc.setFont('helvetica', 'bold');
+    doc.text((mi + 1) + '. ' + mat.nombre, leftM + 4, y + 6);
+    doc.setFont('helvetica', 'normal'); doc.setFontSize(8);
+    doc.text('Cupos: ' + mat.cupos, rightM - 4, y + 6, { align: 'right' });
+
+    y += 11;
+
+    doc.setFontSize(8); doc.setTextColor(60, 60, 100); doc.setFont('helvetica', 'italic');
+    doc.text('Docente: ' + mat.docente, leftM + 4, y + 4);
+
+    y += 7;
+
+    const rows = mat.sesiones.map(s => [
+      s.tipo,
+      s.dia,
+      s.inicio + ' – ' + s.fin,
+      s.modalidad === 'virtual' ? 'Virtual (en línea)' : 'Presencial',
+      s.edificio,
+      s.aula
+    ]);
+
+    doc.autoTable({
+      startY: y,
+      head: [['Tipo', 'Día', 'Horario', 'Modalidad', 'Edificio', 'Aula']],
+      body: rows,
+      margin: { left: leftM, right: 14 },
+      styles: { fontSize: 8, cellPadding: 3 },
+      headStyles: { fillColor: gold, textColor: navy, fontStyle: 'bold', halign: 'center' },
+      bodyStyles: { textColor: [30, 30, 60] },
+      alternateRowStyles: { fillColor: [248, 249, 255] },
+      columnStyles: {
+        0: { halign: 'center', cellWidth: 16 },
+        1: { cellWidth: 22 },
+        2: { cellWidth: 32 },
+        3: { halign: 'center', cellWidth: 26 },
+        4: { cellWidth: 44 },
+        5: { cellWidth: 22, halign: 'center' }
+      },
+      didParseCell(data) {
+        if (data.section === 'body' && data.column.index === 3) {
+          const v = data.cell.raw;
+          if (v === 'Virtual (en línea)') {
+            data.cell.styles.textColor = [25, 80, 160];
+            data.cell.styles.fillColor = [235, 244, 255];
+          } else {
+            data.cell.styles.textColor = [15, 90, 55];
+            data.cell.styles.fillColor = [237, 250, 243];
+          }
+        }
+      }
+    });
+
+    y = doc.lastAutoTable.finalY + 8;
+  });
+
+  if (y > H - 40) { doc.addPage(); y = 20; }
+  doc.setFillColor(...navy);
+  doc.rect(0, H - 18, W, 18, 'F');
+  doc.setFontSize(7.5); doc.setTextColor(255, 255, 255); doc.setFont('helvetica', 'normal');
+  doc.text('Universidad Gerardo Barrios · Sede San Miguel · Ciclo II 2026 · Documento generado digitalmente', W / 2, H - 10, { align: 'center' });
+
+  doc.setFillColor(...gold);
+  doc.rect(0, H - 19, W, 1.5, 'F');
+
+  doc.save('UGB_Inscripcion_Ciclo2_2026.pdf');
+}
+</script>
 </body>
 </html>
